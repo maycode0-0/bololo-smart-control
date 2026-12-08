@@ -1,4 +1,4 @@
-"""Constraints observed in the two official device templates.
+"""Device-specific constraints from official templates and product definitions.
 
 Sources and SHA-256 digests are recorded in analysis/FINDINGS.md. These are
 user-interface limits, which can be narrower than a protocol carrier's limits.
@@ -7,6 +7,12 @@ user-interface limits, which can be narrower than a protocol carrier's limits.
 P30 = "k1mvp9K2mCI000000000000000000000"
 Z60 = "k1mvpUrX2eb000000000000000000000"
 Z60_MODES = ("auto_switch", "disinfection_switch", "dry_switch")
+
+NUMERIC_NIGHT_MODE_PRODUCTS = {
+    P30,
+    "k1mvpMY27jy000000000000000000000",  # P50 Pro
+    "k1mvpOAx7ib000000000000000000000",  # 1281SW
+}
 
 Z60_BOUNDS = {
     "auto_time": (40, 80, 10),
@@ -25,7 +31,6 @@ P30_INTERNAL = {
     "auto_unlock",
     "appointment",
     "appointment_boiling",
-    "night_mode",
     "self_cleaning",
 }
 
@@ -33,6 +38,8 @@ P30_INTERNAL = {
 def override_attribute(product_key: str, original: dict) -> dict | None:
     """Return a copy; never change extracted metadata or invent wire fields."""
     attr = dict(original)
+    if product_key in NUMERIC_NIGHT_MODE_PRODUCTS and attr["name"] == "night_mode":
+        attr.update(data_type="bool", display_name="夜间模式", numeric_bool=True)
     if product_key == P30:
         if attr["name"] == "water_output":
             return None
@@ -47,10 +54,6 @@ def override_attribute(product_key: str, original: dict) -> dict | None:
             attr.update(
                 enum=["Heating", "Keeping", "Cooling", "Boiling"],
                 enum_labels=["加热中", "保温中", "降温中", "煮沸中"],
-            )
-        if attr["name"] == "night_mode":
-            attr.update(
-                data_type="enum", enum=["0", "1"], enum_labels=["日间", "夜间"], numeric_enum=True
             )
         if attr["name"] in P30_INTERNAL:
             attr["internal"] = True

@@ -58,6 +58,15 @@ class FullSetupTests(unittest.IsolatedAsyncioTestCase):
                 discovery_keys=MappingProxyType({}),
             )
             product_key = "k1mvp9K2mCI000000000000000000000"
+            night_mode_unique_id = f"{product_key}_aabbccddeeff_night_mode"
+            registry = er.async_get(hass)
+            registry.async_get_or_create(
+                "select",
+                DOMAIN,
+                night_mode_unique_id,
+                config_entry=entry,
+                disabled_by=er.RegistryEntryDisabler.INTEGRATION,
+            )
             device = {
                 "productKey": product_key,
                 "mac": "AA:BB:CC:DD:EE:FF",
@@ -82,6 +91,7 @@ class FullSetupTests(unittest.IsolatedAsyncioTestCase):
                         "status": 1,
                         "work_mode": 0,
                         "auto_switch": False,
+                        "night_mode": 0,
                         "storage_time": 4320,
                         "warm_storage_time": 5,
                         "pattern": "tap_water",
@@ -100,7 +110,6 @@ class FullSetupTests(unittest.IsolatedAsyncioTestCase):
                     await hass.async_block_till_done()
                 self.assertEqual(entry.state, ConfigEntryState.LOADED)
                 coordinator = hass.data[DOMAIN][entry.entry_id]
-                registry = er.async_get(hass)
                 entries = er.async_entries_for_config_entry(registry, entry.entry_id)
                 self.assertTrue(entries)
                 self.assertEqual(
@@ -109,6 +118,13 @@ class FullSetupTests(unittest.IsolatedAsyncioTestCase):
                 )
                 power = next(item for item in entries if item.unique_id.endswith("_switch"))
                 self.assertEqual(hass.states.get(power.entity_id).state, "on")
+                night_mode = next(
+                    item
+                    for item in entries
+                    if item.unique_id == night_mode_unique_id and item.domain == "switch"
+                )
+                self.assertIsNone(night_mode.disabled_by)
+                self.assertEqual(hass.states.get(night_mode.entity_id).state, "off")
                 target = next(item for item in entries if item.unique_id.endswith("_temp_set"))
                 self.assertEqual(hass.states.get(target.entity_id).state, "40")
                 fault = next(item for item in entries if item.unique_id.endswith("_fault"))
@@ -133,6 +149,16 @@ class FullSetupTests(unittest.IsolatedAsyncioTestCase):
                     "switch", "turn_off", {"entity_id": power.entity_id}, blocking=True
                 )
                 client.async_control.assert_awaited_with(device, {"switch": False})
+                for service, value in (("turn_on", 1), ("turn_off", 0)):
+                    await hass.services.async_call(
+                        "switch", service, {"entity_id": night_mode.entity_id}, blocking=True
+                    )
+                    client.async_control.assert_awaited_with(device, {"night_mode": value})
+                    sent = client.async_control.await_args.args[1]["night_mode"]
+                    self.assertIs(type(sent), int)
+                client.async_get_status.return_value["night_mode"] = 1
+                await coordinator.async_refresh()
+                self.assertEqual(hass.states.get(night_mode.entity_id).state, "on")
                 await hass.services.async_call(
                     "number",
                     "set_value",

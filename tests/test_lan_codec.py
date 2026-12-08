@@ -48,6 +48,9 @@ def test_p30_native_datapoint_vectors(profiles):
     assert codec.encode_write(profile, {"pattern": "pure_water", "switch": True}) == bytes.fromhex(
         "110000100103"
     )
+    assert codec.encode_write(profile, {"night_mode": 1}) == bytes.fromhex("11100000000001")
+    assert codec.encode_write(profile, {"night_mode": 0}) == bytes.fromhex("11100000000000")
+    assert codec.decode_status(profile, bytes.fromhex("13100000000001")) == {"night_mode": 1}
 
 
 def test_z60_native_mode_vector(profiles):

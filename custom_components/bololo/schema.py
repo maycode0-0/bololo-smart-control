@@ -44,6 +44,7 @@ class Datapoint:
     internal: bool = False
     labels: tuple[str, ...] = ()
     numeric_enum: bool = False
+    numeric_bool: bool = False
 
     @property
     def platform(self) -> str:
@@ -91,7 +92,7 @@ class Datapoint:
         if self.kind == "bool":
             if not isinstance(value, bool):
                 raise ValueError("Expected a boolean")
-            return value
+            return int(value) if self.numeric_bool else value
         if self.kind == "enum":
             choices = self.labels or self.options
             if value not in choices:
@@ -151,6 +152,7 @@ def load_products() -> dict[str, Product]:
                     options=options,
                     labels=tuple(attr.get("enum_labels", ())),
                     numeric_enum=attr.get("numeric_enum", False),
+                    numeric_bool=attr.get("numeric_bool", False),
                     minimum=attr.get("minimum", 0),
                     maximum=attr.get("maximum", 100),
                     step=attr.get("step", 1),

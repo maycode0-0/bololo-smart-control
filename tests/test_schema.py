@@ -77,8 +77,27 @@ def test_template_overrides_limit_physical_commands(products):
     assert "water_output" not in p30
     assert p30["detect_status"].platform == "binary_sensor"
     assert p30["boiling_ponit_detect"].internal
-    assert p30["night_mode"].encode("夜间") == 1
     assert p30["work_state"].decode(3) == "煮沸中"
+
+
+@pytest.mark.parametrize(
+    "product_key",
+    [P30, "k1mvpMY27jy000000000000000000000", "k1mvpOAx7ib000000000000000000000"],
+)
+def test_numeric_night_mode_is_an_enabled_switch(products, product_key):
+    point = next(p for p in products[product_key].datapoints if p.key == "night_mode")
+    assert point.platform == "switch"
+    assert point.name == "夜间模式"
+    assert not point.internal
+    assert point.decode(1) is True
+    assert point.decode("0") is False
+    assert point.decode(2) is None
+    assert point.decode(None) is None
+    on, off = point.encode(True), point.encode(False)
+    assert type(on) is type(off) is int
+    assert (on, off) == (1, 0)
+    with pytest.raises(ValueError):
+        point.encode(1)
 
 
 @pytest.mark.parametrize(
