@@ -1,17 +1,17 @@
 # BOLOLO Smart Control
 
-[![Version](https://img.shields.io/badge/version-0.1.7-2f6f4e.svg)](custom_components/bololo/manifest.json)
+[![Version](https://img.shields.io/badge/version-0.1.8-2f6f4e.svg)](custom_components/bololo/manifest.json)
 [![Release workflow](https://github.com/maycode0-0/bololo-smart-control/actions/workflows/hacs-release.yml/badge.svg)](https://github.com/maycode0-0/bololo-smart-control/actions/workflows/hacs-release.yml)
 
 BOLOLO Smart Control 是面向 Home Assistant 的波咯咯自定义集成。它将云端账号、
 设备清单和局域网通信放在同一条设备、状态与控制链路中，默认优先使用 LAN，
 无法通过本地通道处理的请求按回退规则交给云端。
 
-## v0.1.7
+## v0.1.8
 
-本版修正 **官方出水历史请求的 JSON 封装**，采用 App“泡奶周报 → 所有记录”调用链的直接 JSON 请求。
-此前路径相同但外层封装不同；同时修复首页失败重试时截止时间不更新的问题。
-官方历史回填完成且每条记录的水量均可确认前，用水总量继续显示“未知”，并提供同步进度和缓存日期范围。
+本版将 **P30、P50 Pro 和 1281SW 的夜间模式**提供为默认启用的开关，
+控制按协议发送整数 0/1，并由设备回读更新状态。升级后，旧夜间模式实体的仪表盘和自动化引用
+需要改用新的开关实体，见发布说明。
 
 支持出水、烧水与消烘的本地记录、官方出水历史同步，以及配置菜单中的 P30 奶瓶添加向导。
 本地记录保存于 HA 私有 Store；官方出水历史支持分页回填和重启续传。
@@ -25,7 +25,7 @@ BOLOLO Smart Control 是面向 Home Assistant 的波咯咯自定义集成。它�
 重点适配刘海妹妹全能 Z60 系列消毒柜与智能泡奶机 P30。设备字段和控制约束来自
 波咯咯 Android App 2.1.86 及其绑定的官方设备页面；静态协议分析、离线测试和真机
 验证分别记录。当前尚未完成这两款设备的真机联调，具体固件的 LAN 能力仍需验证。
-具体变更见 [v0.1.7 发布说明](docs/releases/0.1.7.md)。
+具体变更见 [v0.1.8 发布说明](docs/releases/0.1.8.md)。
 
 ## 通道策略
 
@@ -75,7 +75,7 @@ Home Assistant 的私有 Store 中。已有缓存后，默认模式启动不强�
 
 ### 安装包
 
-1. 将 Release 中的 `bololo-0.1.7.zip` 解压到 Home Assistant 配置目录。
+1. 将 Release 中的 `bololo-0.1.8.zip` 解压到 Home Assistant 配置目录。
 2. 确认最终文件路径如下，然后重启 Home Assistant：
 
 ```text
@@ -156,7 +156,7 @@ Home Assistant 的私有 Store 中。已有缓存后，默认模式启动不强�
 | 型号 | 主要能力 | 验证范围 |
 | --- | --- | --- |
 | 刘海妹妹全能 Z60 系列消毒柜 | 总开关、自动/烘干/杀菌、保管、等离子、夜间模式、烘干温度、模式时长、工作状态与剩余时间 | 已核对产品定义和官方控制模板；真机待验证 |
-| 智能泡奶机 P30 | 总开关、煮沸、静音、常温、目标/当前温度、水源选择、出水量设置、工作状态、故障与出水状态 | 已核对产品定义和官方控制模板；真机待验证 |
+| 智能泡奶机 P30 | 总开关、煮沸、静音、夜间模式、常温、目标/当前温度、水源选择、出水量设置、工作状态、故障与出水状态 | 已核对产品定义和官方控制模板；真机待验证 |
 | 其他包内 Wi-Fi 产品 | 按产品定义生成标量实体 | 有产品定义，尚未完成同等程度的控制模板核对 |
 
 Z60 的模式切换使用组合命令；P30 的温度设定为 37–95°C，出水量设定为 30–500mL、
@@ -314,6 +314,7 @@ Release。标签和安装包不会被新提交覆盖；后续发版需递增版�
 | [完整文档索引](docs/README.md) | 使用与分析文档入口 |
 | [发版工作流](docs/RELEASING.md) | 自动验证、版本约束、HACS 与手动安装包 |
 | [设备支持范围](docs/DEVICE_SUPPORT.md) | Z60/P30、数值范围、其他产品与验证边界 |
+| [v0.1.8 发布说明](docs/releases/0.1.8.md) | 泡奶机夜间模式开关和旧实体引用迁移 |
 | [v0.1.7 发布说明](docs/releases/0.1.7.md) | 官方出水历史请求封装和首页失败重试修复 |
 | [v0.1.6 发布说明](docs/releases/0.1.6.md) | 用水总量完整性、同步进度及日期范围 |
 | [v0.1.5 发布说明](docs/releases/0.1.5.md) | 用水累计、消烘记录与数值显示修复 |
